@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eee7f6">
+<meta name="description" content="Un espacio privado para registrar tus emociones, a tu ritmo.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Diario de Lágrimas</title>
+<style>
+:root{--bg:#f6f0fa;--panel:#fffaff;--ink:#44354f;--muted:#887991;--accent:#9878b8;--accent2:#d8c5e9;--line:#e8ddec;--shadow:0 12px 35px #59416c16;--drop:#9878b8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-serif,Georgia,serif;min-height:100vh;transition:background .5s,color .5s}
+body[data-theme="dusk"]{--bg:#e9dce9;--panel:#fff7fb;--ink:#50384f;--muted:#92778f;--accent:#9d6c9e;--accent2:#d8b6d6;--line:#e7d2e4;--drop:#a66eaa}
+body[data-theme="night"]{--bg:#171326;--panel:#241d35;--ink:#f0e8f4;--muted:#b5a4c1;--accent:#b99bd8;--accent2:#59436e;--line:#40334e;--drop:#c6a2e8;--shadow:0 12px 35px #0005}
+button,input,textarea{font:inherit}button{cursor:pointer}
+.app{max-width:760px;margin:auto;padding:22px 16px 48px}
+header{text-align:center;padding:12px 0 18px}
+.eyebrow{font:600 11px system-ui;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:clamp(30px,7vw,44px);font-weight:500;margin:7px 0 4px;letter-spacing:.02em}
+.subtitle{color:var(--muted);font-style:italic;font-size:14px}
+.ornament{color:var(--accent);letter-spacing:.35em;margin-top:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:var(--shadow);margin:14px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{background:color-mix(in srgb,var(--accent2) 25%,transparent);border-radius:15px;padding:12px 8px;text-align:center}
+.stat b{display:block;font:600 25px system-ui;color:var(--accent)}
+.stat span{font:11px system-ui;color:var(--muted)}
+.primary{border:0;background:var(--accent);color:white;border-radius:999px;padding:13px 18px;font:600 14px system-ui;box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 25%,transparent)}
+.primary:disabled{opacity:.45;cursor:not-allowed}.secondary,.navbtn{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:9px 13px;font:13px system-ui}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin:14px 0}
+.tabs{display:flex;gap:6px;overflow:auto;padding:4px 0}
+.tabs button{white-space:nowrap;border:1px solid var(--line);background:transparent;color:var(--muted);padding:9px 13px;border-radius:999px;font:12px system-ui}
+.tabs button.active{background:var(--accent);border-color:var(--accent);color:white}
+h2{font-size:20px;font-weight:500;margin:0 0 13px}
+label{display:block;font:12px system-ui;color:var(--muted);margin:12px 0 6px}
+textarea{width:100%;resize:vertical;min-height:110px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:13px;outline-color:var(--accent);font-size:16px}
+.small{font:12px system-ui;color:var(--muted);line-height:1.5}
+.monthhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.monthhead strong{font-size:18px;font-weight:500}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.weekday{text-align:center;font:11px system-ui;color:var(--muted);padding:5px 0}
+.day{border:1px solid transparent;background:color-mix(in srgb,var(--accent2) 17%,transparent);border-radius:12px;min-height:55px;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.day.selected{border-color:var(--accent);background:color-mix(in srgb,var(--accent2) 45%,transparent)}
+.day .num{font:13px system-ui}.drops{font-size:11px;min-height:14px;letter-spacing:-3px}
+.day.empty{background:transparent}
+.entry{border-top:1px solid var(--line);padding:12px 0}.entry:first-child{border-top:0}
+.entrytime{font:600 12px system-ui;color:var(--accent);margin-bottom:5px}
+.entryreason{font-size:16px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.entry button{float:right;border:0;background:transparent;color:var(--muted);font:11px system-ui}
+.barlist{display:grid;gap:9px}.barrow{display:grid;grid-template-columns:42px 1fr 28px;gap:8px;align-items:center;font:12px system-ui;color:var(--muted)}
+.track{height:12px;background:color-mix(in srgb,var(--accent2) 25%,transparent);border-radius:99px;overflow:hidden}.fill{height:100%;background:var(--accent);border-radius:99px;min-width:0}
+.highlight{background:color-mix(in srgb,var(--accent2) 25%,transparent);padding:14px;border-radius:15px;margin:12px 0}
+footer{text-align:center;color:var(--muted);font:11px system-ui;padding:20px 5px}
+.hidden{display:none!important}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:11px 16px;border-radius:99px;font:13px system-ui;box-shadow:var(--shadow);z-index:5}
+.drop-pop{animation:drop .7s ease-out}
+@keyframes drop{0%{transform:translateY(-16px) scale(.3);opacity:0}55%{transform:translateY(3px) scale(1.25);opacity:1}100%{transform:translateY(0) scale(1)}}
+@media(min-width:600px){.app{padding-top:34px}.panel{padding:22px}.day{min-height:68px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="eyebrow">un espacio para sentir</div><h1>Diario de Lágrimas</h1><div class="subtitle">«Todas las lágrimas merecen un lugar donde descansar»</div><div class="ornament">✧ ❧ ✧</div></header>
+<section class="panel stats">
+ <div class="stat"><b id="total">0</b><span>registros totales</span></div>
+ <div class="stat"><b id="days">0</b><span>días registrados</span></div>
+ <div class="stat"><b id="thisMonth">0</b><span>este mes</span></div>
+</section>
+<div class="toolbar"><button class="primary" id="openEntry">＋ Registrar una lágrima</button></div>
+<nav class="tabs" aria-label="Secciones">
+ <button class="active" data-tab="calendar">Calendario</button><button data-tab="monthly">Resumen mensual</button><button data-tab="yearly">Recap anual</button><button data-tab="backup">Privacidad y copia</button>
+</nav>
+<section id="calendarView" class="panel">
+ <div class="monthhead"><button class="navbtn" id="prev">‹</button><strong id="monthTitle"></strong><button class="navbtn" id="next">›</button></div>
+ <div class="calendar" id="calendar"></div>
+ <p class="small">Selecciona un día para leer sus registros. Cada gotita representa una ocasión que registraste.</p>
+ <div class="entrylist" id="selectedEntries"></div>
+</section>
+<section id="monthlyView" class="panel hidden">
+ <div class="monthhead"><button class="navbtn" id="mPrev">‹</button><strong id="monthlyTitle"></strong><button class="navbtn" id="mNext">›</button></div>
+ <div class="highlight"><div class="small">Registros este mes</div><div style="font:600 30px system-ui;color:var(--accent)" id="monthlyTotal">0</div><div class="small" id="monthlyBest">Aún no hay registros para este mes.</div></div>
+ <h2>Registros por día</h2><div id="dailyBars" class="barlist"></div>
+</section>
+<section id="yearlyView" class="panel hidden">
+ <div class="monthhead"><button class="navbtn" id="yPrev">‹</button><strong id="yearTitle"></strong><button class="navbtn" id="yNext">›</button></div>
+ <div class="highlight"><div class="small">Registros durante el año</div><div style="font:600 30px system-ui;color:var(--accent)" id="yearTotal">0</div><div class="small" id="yearBest">Tu resumen aparecerá aquí cuando haya registros.</div></div>
+ <h2>Comparación por mes</h2><div id="monthBars" class="barlist"></div>
+ <p class="small">Esta gráfica cuenta registros; no determina qué tan triste fue un mes ni mide lo que sentiste.</p>
+</section>
+<section id="backupView" class="panel hidden">
+ <h2>Tu diario es privado</h2><p class="small">Tus registros se guardan localmente en este dispositivo. No se envían a una cuenta ni a un servidor. Si borras los datos del navegador o cambias de dispositivo, podrías perderlos: descarga copias de seguridad periódicamente.</p>
+ <button class="primary" id="export">Descargar copia de seguridad (.json)</button>
+ <label for="importFile">Restaurar una copia de seguridad</label><input id="importFile" type="file" accept="application/json">
+ <p class="small">La restauración combina los registros importados con los que ya existen, evitando duplicados.</p>
+ <div class="toolbar"><button class="secondary" id="install" hidden>Instalar aplicación</button><button class="secondary" id="clear">Borrar todos mis registros</button></div>
+</section>
+<footer>Diario de Lágrimas · Tus emociones no son una cifra. ♡<br>Los datos permanecen en este dispositivo.</footer>
+</div>
+<div id="toast" class="toast hidden" role="status"></div>
+<dialog id="entryDialog" style="border:1px solid var(--line);border-radius:22px;background:var(--panel);color:var(--ink);width:min(92vw,480px);padding:22px;box-shadow:0 20px 70px #0004">
+ <form method="dialog"><button class="secondary" style="float:right">Cerrar</button></form>
+ <h2>¿Qué pasó?</h2><p class="small">Escribe lo que quieras recordar. Guardaremos automáticamente la fecha y hora de este momento.</p>
+ <textarea id="reason" placeholder="Lloré porque..." maxlength="2000"></textarea>
+ <div class="toolbar" style="justify-content:flex-end"><button class="primary" id="saveEntry" type="button" disabled>Guardar registro 💧</button></div>
+</dialog>
+<script>
+const $=id=>document.getElementById(id);
+const STORAGE_KEY='diario-lagrimas-v1';
+let records=[], viewDate=new Date(), selectedDate=isoDate(new Date()), deferredPrompt=null;
+function isoDate(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function load(){try{const x=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');records=Array.isArray(x)?x.filter(validRecord):[]}catch{records=[]}}
+function validRecord(r){return r&&typeof r.id==='string'&&typeof r.date==='string'&&typeof r.time==='string'&&typeof r.reason==='string'}
+function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(records));render()}
+function showToast(msg){$('toast').textContent=msg;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),2300)}
+function theme(){const h=new Date().getHours();document.body.dataset.theme=h>=6&&h<16?'day':h>=16&&h<20?'dusk':'night';document.querySelector('meta[name="theme-color"]').content=getComputedStyle(document.body).getPropertyValue('--bg').trim()}
+function sameMonth(r,d){return r.date.startsWith(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`)}
+function monthRecords(d){return records.filter(r=>sameMonth(r,d))}
+function renderStats(){ $('total').textContent=records.length;$('days').textContent=new Set(records.map(r=>r.date)).size;$('thisMonth').textContent=monthRecords(new Date()).length}
+function renderCalendar(){
+ const y=viewDate.getFullYear(),m=viewDate.getMonth(),first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();
+ $('monthTitle').textContent=new Intl.DateTimeFormat('es-MX',{month:'long',year:'numeric'}).format(viewDate);
+ const root=$('calendar');root.innerHTML='';
+ ['D','L','M','M','J','V','S'].forEach(x=>{const e=document.createElement('div');e.className='weekday';e.textContent=x;root.append(e)});
+ for(let i=0;i<first;i++){const e=document.createElement('div');e.className='day empty';root.append(e)}
+ for(let day=1;day<=n;day++){
+  const date=`${y}-${String(m+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`,count=records.filter(r=>r.date===date).length;
+  const b=document.createElement('button');b.className='day'+(date===selectedDate?' selected':'');b.type='button';
+  const num=document.createElement('span');num.className='num';num.textContent=day;b.append(num);
+  const drops=document.createElement('span');drops.className='drops';drops.textContent=count?'💧'.repeat(Math.min(count,4))+(count>4?'…':''):'';b.append(drops);
+  if(count)b.title=`${count} registro(s)`;
+  b.addEventListener('click',()=>{selectedDate=date;renderCalendar()});root.append(b);
+ }
+ const list=$('selectedEntries');list.innerHTML=`<h2 style="margin-top:18px">${new Intl.DateTimeFormat('es-MX',{dateStyle:'full'}).format(new Date(selectedDate+'T12:00:00'))}</h2>`;
+ const found=records.filter(r=>r.date===selectedDate).sort((a,b)=>b.createdAt-a.createdAt);
+ if(!found.length){const p=document.createElement('p');p.className='small';p.textContent='No hay registros para este día.';list.append(p);return}
+ found.forEach(r=>{const item=document.createElement('article');item.className='entry';const del=document.createElement('button');del.textContent='Eliminar';del.addEventListener('click',()=>{if(confirm('¿Eliminar este registro?')){records=records.filter(x=>x.id!==r.id);save()}});const t=document.createElement('div');t.className='entrytime';t.textContent=r.time;const p=document.createElement('div');p.className='entryreason';p.textContent=r.reason;item.append(del,t,p);list.append(item)});
+}
+function bars(container,labels,values){container.innerHTML='';const max=Math.max(1,...values);labels.forEach((label,i)=>{const row=document.createElement('div');row.className='barrow';const name=document.createElement('span');name.textContent=label;const track=document.createElement('div');track.className='track';const fill=document.createElement('div');fill.className='fill';fill.style.width=(values[i]/max*100)+'%';track.append(fill);const val=document.createElement('b');val.textContent=values[i];row.append(name,track,val);container.append(row)})}
+function renderMonthly(){const d=viewDate,rs=monthRecords(d),days=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),vals=Array.from({length:days},(_,i)=>rs.filter(r=>Number(r.date.slice(-2))===i+1).length);$('monthlyTitle').textContent=new Intl.DateTimeFormat('es-MX',{month:'long',year:'numeric'}).format(d);$('monthlyTotal').textContent=rs.length;if(rs.length){const max=Math.max(...vals),day=vals.indexOf(max)+1;$('monthlyBest').textContent=`El día ${day} tuvo más registros (${max}).`}else $('monthlyBest').textContent='Aún no hay registros para este mes.';bars($('dailyBars'),vals.map((_,i)=>String(i+1)),vals)}
+function renderYearly(){const y=viewDate.getFullYear(),rs=records.filter(r=>r.date.startsWith(y+'-')),vals=Array.from({length:12},(_,i)=>rs.filter(r=>Number(r.date.slice(5,7))===i+1).length);$('yearTitle').textContent=y;$('yearTotal').textContent=rs.length;if(rs.length){const max=Math.max(...vals),i=vals.indexOf(max);$('yearBest').textContent=`El mes con más registros fue ${new Intl.DateTimeFormat('es-MX',{month:'long'}).format(new Date(y,i,1))}, con ${max}.`}else $('yearBest').textContent='Tu resumen aparecerá aquí cuando haya registros.';bars($('monthBars'),Array.from({length:12},(_,i)=>new Intl.DateTimeFormat('es-MX',{month:'short'}).format(new Date(y,i,1))),vals)}
+function render(){renderStats();renderCalendar();renderMonthly();renderYearly()}
+function setTab(tab){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));['calendar','monthly','yearly','backup'].forEach(x=>$(x+'View').classList.toggle('hidden',x!==tab))}
+$('openEntry').onclick=()=>{$('reason').value='';$('saveEntry').disabled=true;$('entryDialog').showModal();$('reason').focus()};
+$('reason').addEventListener('input',()=>{$('saveEntry').disabled=!$('reason').value.trim()});
+$('saveEntry').onclick=()=>{const now=new Date(),reason=$('reason').value.trim();if(!reason)return;const record={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),date:isoDate(now),time:new Intl.DateTimeFormat('es-MX',{hour:'2-digit',minute:'2-digit',hour12:true}).format(now),reason,createdAt:now.getTime()};records.unshift(record);selectedDate=record.date;viewDate=new Date(now.getFullYear(),now.getMonth(),1);save();$('entryDialog').close();setTab('calendar');showToast('Tu gotita quedó guardada 💧');const today=[...$('calendar').querySelectorAll('.day')].find(b=>b.classList.contains('selected'));if(today){today.classList.add('drop-pop');setTimeout(()=>today.classList.remove('drop-pop'),800)}};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+function shift(n){viewDate=new Date(viewDate.getFullYear(),viewDate.getMonth()+n,1);selectedDate=isoDate(viewDate);render()}
+$('prev').onclick=$('mPrev').onclick=()=>shift(-1);$('next').onclick=$('mNext').onclick=()=>shift(1);
+$('yPrev').onclick=()=>{viewDate=new Date(viewDate.getFullYear()-1,viewDate.getMonth(),1);render()};$('yNext').onclick=()=>{viewDate=new Date(viewDate.getFullYear()+1,viewDate.getMonth(),1);render()};
+$('export').onclick=()=>{const blob=new Blob([JSON.stringify({app:'Diario de Lágrimas',version:1,exportedAt:new Date().toISOString(),records},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`diario-de-lagrimas-${isoDate(new Date())}.json`;a.click();URL.revokeObjectURL(a.href);showToast('Copia de seguridad descargada')};
+$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text()),incoming=Array.isArray(data)?data:data.records;if(!Array.isArray(incoming)||!incoming.every(validRecord))throw Error();const map=new Map(records.map(r=>[r.id,r]));incoming.forEach(r=>map.set(r.id,r));records=[...map.values()].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));save();showToast('Copia restaurada')}catch{alert('No se pudo leer esta copia. Selecciona un archivo JSON exportado desde Diario de Lágrimas.')}e.target.value=''};
+$('clear').onclick=()=>{if(confirm('Esto borrará permanentemente todos los registros guardados en este dispositivo. ¿Continuar?')){records=[];save();showToast('Registros eliminados')}};
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('install').hidden=false});
+$('install').onclick=async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$('install').hidden=true};
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+load();theme();render();setInterval(theme,60000);
+</script>
+</body></html>
